@@ -376,6 +376,11 @@ def scan():
     return s, p
 
 
+# A real printf placeholder such as %s, %d, %1$s or %%. A bare percent sign in prose
+# ("a 10% tax") is not one, and flagging it makes msgfmt --check and Poedit warn.
+FORMAT_SPEC = re.compile(r"%(?:\d+\$)?[-+ 0']*\d*(?:\.\d+)?[bcdeEfFgGosuxX%]")
+
+
 def po_str(v):
     return '"' + v.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n') + '"'
 
@@ -397,7 +402,7 @@ def write_po(path, s, p, tr, trp, lang):
     out.append('"X-Domain: %s\\n"' % DOMAIN)
     out.append('')
     for v in s:
-        if '%' in v:
+        if FORMAT_SPEC.search(v):
             out.append('#, php-format')
         out += ['msgid ' + po_str(v), 'msgstr ' + po_str(tr.get(v, '') if lang else ''), '']
     for a, b in p:
