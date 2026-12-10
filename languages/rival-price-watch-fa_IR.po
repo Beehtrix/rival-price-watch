@@ -497,7 +497,6 @@ msgstr "این سایت با چه واحد پولی می‌فروشد. «تشخ�
 msgid "Currency"
 msgstr "واحد پول"
 
-#, php-format
 msgid "The competitor price is multiplied by this number before comparing, for example 1.1 if the site shows prices without a 10% tax. Leave it at 1 in most cases."
 msgstr "قیمت رقیب پیش از مقایسه در این عدد ضرب می‌شود؛ مثلاً 1.1 اگر آن سایت قیمت را بدون ۱۰٪ مالیات نشان می‌دهد. در بیشتر موارد آن را 1 بگذارید."
 
