@@ -48,7 +48,11 @@ If you fix a bug, add a test that fails without your fix. If you add a feature, 
 
 ## Translations
 
-Persian (fa_IR) is included. To add another language, copy `languages/rival-price-watch.pot`, translate it with Poedit or a similar tool, and send the `.po` file in a pull request.
+Persian (fa_IR) and Arabic (ar) are included. To add another language:
+
+1. Copy `languages/rival-price-watch.pot` to `languages/rival-price-watch-<locale>.po`, for example `rival-price-watch-tr_TR.po`.
+2. Translate it with Poedit or a similar tool. Set `Language` and `Plural-Forms` in the header.
+3. Send the `.po` file in a pull request. You don't need to add `.mo` or `.l10n.php` files: the maintainer runs `python tools/build_translations.py`, which compiles every `.po` in `languages/` and lists any string that is still untranslated.
 
 ## Reporting a security problem
 

@@ -6,6 +6,19 @@ Scans the plugin for translatable strings and writes:
   - rival-price-watch-fa_IR.mo     (Persian, compiled)
   - rival-price-watch-fa_IR.l10n.php (Persian, fast format for WordPress 6.5+)
 
+Then, for every other languages/rival-price-watch-<locale>.po (for example the
+Arabic rival-price-watch-ar.po), it writes the matching .mo and .l10n.php so
+WordPress can load that language. The .po file itself is not changed.
+
+Adding a language:
+  1. Copy rival-price-watch.pot to languages/rival-price-watch-<locale>.po
+     (for example rival-price-watch-tr_TR.po) and translate it.
+  2. Set "Language" and "Plural-Forms" in its header.
+  3. Run this script. Strings that are missing or untranslated are listed and
+     fall back to English; "#, fuzzy" entries are skipped.
+
+Persian is the exception: its strings live in this script (FA, FA_PLURAL).
+
 Run from anywhere:  python tools/build_translations.py
 """
 import glob
@@ -442,6 +455,88 @@ def write_mo(path, pairs):
     open(path, 'wb').write(out)
 
 
+def write_compiled(lang, plural_forms, messages):
+    """Write languages/<domain>-<lang>.mo and .l10n.php from msgid -> msgstr.
+
+    A plural msgid is "singular\\0plural"; its msgstr is the forms joined by "\\0".
+    """
+    header = 'Content-Type: text/plain; charset=UTF-8\nLanguage: %s\nPlural-Forms: %s\n' % (lang, plural_forms)
+    pairs = [(b'', header.encode())] + [(k.encode(), v.encode()) for k, v in messages.items()]
+    write_mo(os.path.join(LANG, '%s-%s.mo' % (DOMAIN, lang)), pairs)
+
+    lines = ['<?php', "return ['domain'=>'%s','plural-forms'=>%s,'language'=>'%s','messages'=>[" % (DOMAIN, php_str(plural_forms), lang)]
+    for k, v in messages.items():
+        lines.append('%s=>%s,' % (php_nul(k), php_nul(v)))
+    lines.append(']];')
+    open(os.path.join(LANG, '%s-%s.l10n.php' % (DOMAIN, lang)), 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
+
+
+def php_nul(v):
+    """PHP string literal; a NUL (plural separator) is written as "\\0"."""
+    return php_str(v).replace('\0', "'.\"\\0\".'") if '\0' in v else php_str(v)
+
+
+def po_unquote(line):
+    body = line.strip()[1:-1]
+    out, i = [], 0
+    while i < len(body):
+        c = body[i]
+        if c == '\\' and i + 1 < len(body):
+            n = body[i + 1]
+            out.append({'n': '\n', 't': '\t', '"': '"', '\\': '\\'}.get(n, n))
+            i += 2
+            continue
+        out.append(c)
+        i += 1
+    return ''.join(out)
+
+
+def read_po(path):
+    """Read a .po file. Returns (header dict, {msgid: [msgstr forms]}).
+
+    A plural entry is keyed "singular\\0plural". Fuzzy and empty entries are left out.
+    """
+    entries, header = {}, {}
+    cur, field, fuzzy = {}, None, False
+
+    def flush():
+        if 'msgid' not in cur:
+            return
+        key = cur['msgid'] + ('\0' + cur['msgid_plural'] if 'msgid_plural' in cur else '')
+        forms = [cur[k] for k in sorted((k for k in cur if k.startswith('msgstr')), key=lambda k: int(k[7:-1]) if '[' in k else 0)]
+        if cur['msgid'] == '':
+            for line in (forms[0] if forms else '').split('\n'):
+                if ':' in line:
+                    name, val = line.split(':', 1)
+                    header[name.strip()] = val.strip()
+        elif not fuzzy and forms and any(forms):
+            entries[key] = forms
+
+    for raw in open(path, encoding='utf-8').read().splitlines():
+        line = raw.strip()
+        if not line:
+            flush()
+            cur, field, fuzzy = {}, None, False
+            continue
+        if line.startswith('#'):
+            if line.startswith('#,') and 'fuzzy' in line:
+                fuzzy = True
+            continue
+        if line.startswith('"'):
+            if field:
+                cur[field] += po_unquote(line)
+            continue
+        m = re.match(r'(msgid_plural|msgid|msgstr\[\d+\]|msgstr|msgctxt)\s+(".*")$', line)
+        if m:
+            if m.group(1) == 'msgid' and 'msgid' in cur:
+                flush()
+                cur, fuzzy = {}, False
+            field = m.group(1)
+            cur[field] = po_unquote(m.group(2))
+    flush()
+    return header, entries
+
+
 def main():
     os.makedirs(LANG, exist_ok=True)
     s, p = scan()
@@ -449,31 +544,44 @@ def main():
     write_po(os.path.join(LANG, DOMAIN + '.pot'), s, p, {}, {}, None)
     write_po(os.path.join(LANG, DOMAIN + '-fa_IR.po'), s, p, FA, FA_PLURAL, 'fa_IR')
 
-    header = 'Content-Type: text/plain; charset=UTF-8\nLanguage: fa_IR\nPlural-Forms: nplurals=1; plural=0;\n'
-    pairs = [(b'', header.encode())]
     messages = {}
     for v in s:
         if v in FA:
-            pairs.append((v.encode(), FA[v].encode()))
             messages[v] = FA[v]
     for a, b in p:
         if (a, b) in FA_PLURAL:
-            pairs.append(((a + '\0' + b).encode(), FA_PLURAL[(a, b)].encode()))
             messages[a + '\0' + b] = FA_PLURAL[(a, b)]
-    write_mo(os.path.join(LANG, DOMAIN + '-fa_IR.mo'), pairs)
-
-    lines = ['<?php', "return ['domain'=>'%s','plural-forms'=>'nplurals=1; plural=0;','language'=>'fa_IR','messages'=>[" % DOMAIN]
-    for k, v in messages.items():
-        key = php_str(k).replace('\0', "'.\"\\0\".'") if '\0' in k else php_str(k)
-        lines.append('%s=>%s,' % (key, php_str(v)))
-    lines.append(']];')
-    open(os.path.join(LANG, DOMAIN + '-fa_IR.l10n.php'), 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
-
+    write_compiled('fa_IR', 'nplurals=1; plural=0;', messages)
     print('strings:', len(s), 'plurals:', len(p), 'translated:', len(messages))
     if missing:
         print('MISSING TRANSLATIONS:')
         for m in missing:
             print('  ', m)
+
+    # Every other language comes from its own .po file.
+    for path in sorted(glob.glob(os.path.join(LANG, DOMAIN + '-*.po'))):
+        lang = os.path.basename(path)[len(DOMAIN) + 1:-3]
+        if lang == 'fa_IR':
+            continue
+        header, entries = read_po(path)
+        plural_forms = header.get('Plural-Forms', '').strip().rstrip(';') + ';' if header.get('Plural-Forms') else 'nplurals=2; plural=(n != 1);'
+        msgs, lost = {}, []
+        for v in s:
+            got = entries.get(v)
+            if got and got[0]:
+                msgs[v] = got[0]
+            else:
+                lost.append(v)
+        for a, b in p:
+            got = entries.get(a + '\0' + b)
+            if got and all(got):
+                msgs[a + '\0' + b] = '\0'.join(got)
+            else:
+                lost.append(a)
+        write_compiled(lang, plural_forms, msgs)
+        print('%s: translated %d of %d' % (lang, len(msgs), len(s) + len(p)))
+        for m in lost:
+            print('   untranslated:', m)
 
 
 if __name__ == '__main__':
