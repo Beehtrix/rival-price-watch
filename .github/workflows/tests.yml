@@ -69,8 +69,15 @@ jobs:
           wp core download
           wp config create --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306
           wp core install --url=http://localhost --title=Test --admin_user=admin --admin_password=password --admin_email=admin@example.org --skip-email
-          wp plugin install woocommerce --activate
+          wp plugin install woocommerce
           ln -s "$GITHUB_WORKSPACE" wp-content/plugins/rival-price-watch
+          wp plugin activate woocommerce
+          # Let WooCommerce finish its first-run setup in its own process before activating this plugin.
+          wp option get woocommerce_version || true
           wp plugin activate rival-price-watch
+          wp plugin list --fields=name,status,version
+          # Stop here with a clear message if either plugin is not active.
+          wp plugin is-active woocommerce || { echo "WooCommerce is not active"; exit 1; }
+          wp plugin is-active rival-price-watch || { echo "Rival Price Watch is not active"; exit 1; }
       - name: Queue, retries, alert emails, upgrade
         run: php tests/integration/run.php /tmp/wordpress/wp-load.php
