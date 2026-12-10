@@ -4,7 +4,7 @@ Tags: woocommerce, price tracking, competitor prices, price monitor, price alert
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,7 +41,7 @@ Most online shops publish their product data in a standard format (schema.org) s
 * Iranian rial and toman (IRT) are converted to each other automatically. For rial and toman shops, rates are entered by hand because official rates are far from the market rate
 * A price multiplier per link, for sites that show prices without tax
 * Reads prices written with Persian or Arabic digits and both 1,234.56 and 1.234,56 styles
-* Fully translatable; Persian (فارسی) translation and right-to-left layout included
+* Fully translatable; Persian (فارسی) and Arabic (العربية) translations and right-to-left layout included
 * Compatible with WooCommerce High-Performance Order Storage
 
 **Polite by design**
@@ -138,6 +138,12 @@ No. It only reads and reports. Your prices are never changed.
 3. Settings.
 
 == Changelog ==
+
+= 0.4.0 =
+* New: Arabic (العربية) translation, with all six Arabic plural forms. Thanks to SaleemAliMohmmed.
+* Fixed: a link written with its default port (https://shop.example:443/p or http://shop.example:80/p) is now the same link as one without it. Price history and queued checks of such links are moved over automatically when you update (database version 4).
+* Fixed: on the product edit screen, the variant and currency columns grow to fit long translated labels instead of cutting them off, and the table scrolls sideways on a narrow screen instead of squeezing a column.
+* Translators: send only a .po file. tools/build_translations.py now compiles every language in languages/, taking the plural rules from each file.
 
 = 0.3.0 =
 * New: **Self-check** tab (WooCommerce → Rival Prices → Self-check). It reads your own product pages and reports product data that search engines and price-comparison sites cannot read or would read wrong: no product data, no price, no or wrong currency, toman labelled as rial (prices shown 10 times off), a price different from WooCommerce, the product published twice with different prices, stock that does not match, broken JSON-LD, and missing SKU/GTIN/MPN. Only your own site is read; products hidden from both catalogue and search are skipped. A warning shows when the store is in "Coming soon" mode.
