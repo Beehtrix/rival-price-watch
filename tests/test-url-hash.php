@@ -42,10 +42,17 @@ rpw_ok( $h( 'https://shop.example/a#Top' ) !== $h( 'https://shop.example/a#top' 
 rpw_ok( RPW_DB::legacy_hash( 'https://shop.example/p/AbC' ) === md5( 'https://shop.example/p/abc' ), 'old hash is still available for upgrading' );
 rpw_ok( 32 === strlen( $h( 'not a url' ) ), 'anything gives a hash' );
 
-// Port, path slash, query and fragment shapes: these pin what hash() does today.
-// Where a result looks arguable it is recorded here rather than changed, because the
-// hash is stored in the database (issue #5).
-rpw_ok( $h( 'https://shop.example:443/p' ) !== $h( 'https://shop.example/p' ), 'an explicit default port is part of the link' );
+// Port, path slash, query and fragment shapes (issue #5). A default port is dropped
+// since database version 4 (issue #14); upgrade_to_4() re-keys stored history.
+rpw_ok( $h( 'https://shop.example:443/p' ) === $h( 'https://shop.example/p' ), 'an explicit default port (:443 on https) is the same link (#14)' );
+rpw_ok( $h( 'http://shop.example:80/p' ) === $h( 'http://shop.example/p' ), 'an explicit default port (:80 on http) is the same link' );
+rpw_ok( $h( 'HTTPS://Shop.Example:443/p' ) === $h( 'https://shop.example/p' ), 'default port dropped after lowering the scheme' );
+rpw_ok( $h( 'http://shop.example:443/p' ) !== $h( 'http://shop.example/p' ), ':443 on http is not a default port' );
+rpw_ok( $h( 'https://shop.example:80/p' ) !== $h( 'https://shop.example/p' ), ':80 on https is not a default port' );
+rpw_ok( $h( 'https://shop.example:4430/p' ) !== $h( 'https://shop.example:443/p' ), 'a port that only starts with 443 is kept' );
+rpw_ok( $h( 'https://[2001:db8::1]:443/p' ) === $h( 'https://[2001:db8::1]/p' ), 'default port dropped after an IPv6 host' );
+rpw_ok( $h( 'https://shop.example/p:443' ) !== $h( 'https://shop.example/p' ), ':443 in the path is not a port' );
+rpw_ok( RPW_DB::v3_hash( 'https://shop.example:443/p' ) === md5( 'https://shop.example:443/p' ), 'version 3 hash is still available for upgrading' );
 rpw_ok( $h( 'https://shop.example/p/1' ) !== $h( 'https://shop.example/p/1/' ), 'a trailing slash is part of the link' );
 rpw_ok( $h( 'HTTPS://Shop.Example:8080/p' ) === $h( 'https://shop.example:8080/p' ), 'scheme and host are lowered, but the port is kept' );
 rpw_ok( $h( 'https://shop.example/p?a=1#top' ) !== $h( 'https://shop.example/p?a=2#top' ), 'query and fragment together still separate links' );
