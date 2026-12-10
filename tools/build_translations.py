@@ -251,6 +251,96 @@ FA = {
         'قیمتی پیدا شد، اما صفحه نشان نمی\u200cدهد که مربوط به «%s» است، پس مقایسه نمی\u200cشود. اگر این صفحه فقط یک مدل می\u200cفروشد، خانه «مدل» را خالی کنید.',
     'The link settings were changed. The price is read again at the next check.':
         'تنظیمات این لینک تغییر کرد. قیمت در بررسی بعدی دوباره خوانده می\u200cشود.',
+    'Finding your products…':
+        'در حال پیدا کردن محصولات شما…',
+    'Checked %1$d of %2$d products. %3$d need attention.':
+        '%1$d از %2$d محصول بررسی شد. %3$d مورد نیاز به رسیدگی دارد.',
+    'Done. Loading the results…':
+        'تمام شد. در حال بارگذاری نتیجه\u200cها…',
+    'Stopped.':
+        'متوقف شد.',
+    'No published products to check.':
+        'محصول منتشرشده\u200cای برای بررسی نیست.',
+    'The check could not be run. Please try again.':
+        'بررسی انجام نشد. لطفاً دوباره تلاش کنید.',
+    'Self-check':
+        'بررسی سایت خودم',
+    'The page could not be read: %s. If this keeps happening, open Tools → Site Health: your server may not be able to reach its own address (the "loopback request" test).':
+        'صفحه خوانده نشد: %s. اگر این مشکل تکرار شد، ابزارها ← سلامت سایت را باز کنید: شاید سرور شما نتواند به نشانی خودش وصل شود (آزمون «درخواست loopback»).',
+    'The page answered with HTTP %d, so visitors and search engines may not see it either.':
+        'صفحه با کد HTTP %d پاسخ داد، پس شاید بازدیدکنندگان و موتورهای جستجو هم آن را نبینند.',
+    'No product data found on the page. Search engines and price-comparison sites cannot read the price. A maintenance or "coming soon" page, or a theme that removes WooCommerce\'s product data, can cause this.':
+        'داده محصول در صفحه پیدا نشد. موتورهای جستجو و سایت\u200cهای مقایسه قیمت نمی\u200cتوانند قیمت را بخوانند. صفحه «در دست تعمیر» یا «به\u200cزودی»، یا قالبی که داده محصول ووکامرس را حذف می\u200cکند، می\u200cتواند علت این باشد.',
+    'The page describes the product, but its product data has no price.':
+        'صفحه محصول را معرفی می\u200cکند، اما داده محصول قیمت ندارد.',
+    'The product data has a price but no currency (it should say %s).':
+        'داده محصول قیمت دارد اما واحد پول ندارد (باید %s باشد).',
+    'The product data says the currency is %1$s, but the page shows the price in %2$s. Sites that read the data may show a price 10 times too high or too low.':
+        'در داده محصول واحد پول %1$s است، اما صفحه قیمت را به %2$s نشان می\u200cدهد. سایت\u200cهایی که این داده را می\u200cخوانند ممکن است قیمت را ۱۰ برابر بیشتر یا کمتر نشان دهند.',
+    'none':
+        'هیچ',
+    'The product data says %1$s, but your shop sells in %2$s.':
+        'در داده محصول %1$s آمده، اما فروشگاه شما به %2$s می\u200cفروشد.',
+    'The product data says %1$s, but the price in WooCommerce is %2$s. A page cache or an SEO plugin may be showing an old price.':
+        'در داده محصول %1$s آمده، اما قیمت در ووکامرس %2$s است. شاید کش صفحه یا افزونه سئو قیمت قدیمی را نشان می\u200cدهد.',
+    'The page publishes this product more than once, with %d different prices. Often a theme or SEO plugin adds a second copy of the product data.':
+        'صفحه این محصول را بیش از یک بار و با %d قیمت متفاوت منتشر می\u200cکند. معمولاً قالب یا افزونه سئو یک نسخه دوم از داده محصول اضافه می\u200cکند.',
+    'The product data says "in stock", but the product is out of stock in WooCommerce.':
+        'در داده محصول «موجود» آمده، اما محصول در ووکامرس ناموجود است.',
+    'The product data says "out of stock", but the product is in stock in WooCommerce.':
+        'در داده محصول «ناموجود» آمده، اما محصول در ووکامرس موجود است.',
+    '%d block(s) of structured data on the page are not valid JSON, so most sites that read structured data will ignore them.':
+        '%d بخش از داده ساختاریافته صفحه JSON معتبر نیست، پس بیشتر سایت\u200cهایی که داده ساختاریافته می\u200cخوانند آن را نادیده می\u200cگیرند.',
+    'The price is only in meta tags or microdata. JSON-LD product data is read by more sites.':
+        'قیمت فقط در تگ\u200cهای متا یا میکرودیتا است. داده محصول JSON-LD را سایت\u200cهای بیشتری می\u200cخوانند.',
+    'The product data does not say whether the product is in stock.':
+        'داده محصول نمی\u200cگوید محصول موجود است یا نه.',
+    'The product data has no SKU, barcode (GTIN) or MPN. Price-comparison sites use these to match the same product across shops.':
+        'داده محصول کد SKU، بارکد (GTIN) یا MPN ندارد. سایت\u200cهای مقایسه قیمت با این کدها همان محصول را در فروشگاه\u200cهای مختلف پیدا می\u200cکنند.',
+    'Reads your own product pages the way search engines and price-comparison sites do, and lists product data that is missing or does not match your shop: price, currency, stock and product codes. Only pages of this site are read.':
+        'صفحه\u200cهای محصول سایت خودتان را همان\u200cطور می\u200cخواند که موتورهای جستجو و سایت\u200cهای مقایسه قیمت می\u200cخوانند، و داده\u200cهایی را که جا افتاده یا با فروشگاه شما نمی\u200cخواند فهرست می\u200cکند: قیمت، واحد پول، موجودی و کد محصول. فقط صفحه\u200cهای همین سایت خوانده می\u200cشوند.',
+    'Your store is in "Coming soon" mode. Visitors and search engines see the coming-soon page instead of your products, so the check will find no product data.':
+        'فروشگاه شما در حالت «به\u200cزودی» است. بازدیدکنندگان و موتورهای جستجو به\u200cجای محصولات، صفحه «به\u200cزودی» را می\u200cبینند، پس بررسی هیچ داده محصولی پیدا نمی\u200cکند.',
+    'Last full check: %s':
+        'آخرین بررسی کامل: %s',
+    'The last full check was stopped before the end.':
+        'آخرین بررسی کامل پیش از پایان متوقف شد.',
+    'Not checked yet.':
+        'هنوز بررسی نشده.',
+    'Check my product pages':
+        'بررسی صفحه\u200cهای محصول من',
+    'Stop':
+        'توقف',
+    'Needs attention (%d)':
+        'نیاز به رسیدگی (%d)',
+    'Problems (%d)':
+        'مشکل\u200cها (%d)',
+    'Warnings (%d)':
+        'هشدارها (%d)',
+    'All checked (%d)':
+        'همه بررسی\u200cشده\u200cها (%d)',
+    'Nothing to show here.':
+        'چیزی برای نمایش نیست.',
+    'Result':
+        'نتیجه',
+    'What was found':
+        'آنچه پیدا شد',
+    'View page':
+        'دیدن صفحه',
+    'Price, currency and stock in the product data match your shop.':
+        'قیمت، واحد پول و موجودی در داده محصول با فروشگاه شما یکی است.',
+    'Read: %1$s (from %2$s)':
+        'خوانده\u200cشده: %1$s (از %2$s)',
+    'Check again':
+        'بررسی دوباره',
+    'Problem':
+        'مشکل',
+    'Warning':
+        'هشدار',
+    'OK':
+        'درست',
+    'The page answered with HTTP %d. A firewall or security plugin on your site may be blocking automatic requests; if so, search engines may be blocked too. Check its settings or the page in a private browser window.':
+        'صفحه با کد HTTP %d پاسخ داد. شاید دیوار آتش یا افزونه امنیتی سایت شما درخواست‌های خودکار را مسدود می‌کند؛ اگر چنین باشد، شاید موتورهای جستجو هم مسدود شوند. تنظیمات آن را بررسی کنید یا صفحه را در پنجره ناشناس مرورگر باز کنید.',
 }
 FA_PLURAL = {
     ('%d more is being checked in the background; refresh in a minute.', '%d more are being checked in the background; refresh in a minute.'):
@@ -296,7 +386,7 @@ def php_str(v):
 
 def write_po(path, s, p, tr, trp, lang):
     out = ['msgid ""', 'msgstr ""',
-           '"Project-Id-Version: Rival Price Watch 0.2.13\\n"',
+           '"Project-Id-Version: Rival Price Watch 0.3.0\\n"',
            '"MIME-Version: 1.0\\n"',
            '"Content-Type: text/plain; charset=UTF-8\\n"',
            '"Content-Transfer-Encoding: 8bit\\n"']

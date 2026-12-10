@@ -2,9 +2,9 @@
 Contributors: lazykia
 Tags: woocommerce, price tracking, competitor prices, price monitor, price alert
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.13
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,7 @@ Most online shops publish their product data in a standard format (schema.org) s
 
 **Features**
 
+* **Self-check of your own shop:** reads your own product pages the way search engines and price-comparison sites do, and lists products whose product data is missing or wrong: no price, wrong or missing currency, toman labelled as rial, a price that differs from WooCommerce (old page cache), the product published twice with different prices, stock that does not match, broken JSON-LD, missing SKU/barcode. Only pages of your own site are read
 * Up to 10 competitor links per product
 * Pick the right version of a product (SKU, barcode, or words such as "256GB black") when a competitor page lists several
 * A "Test" button shows exactly what is read from a link before you save it
@@ -57,6 +58,8 @@ Checks identify themselves with a clear user agent (the name of the plugin only;
 This plugin connects to outside services only in these cases:
 
 **Competitor product pages you add.** To read prices, the plugin downloads the web pages whose links you enter in a product's "Rival prices" box, on the schedule you choose or when you click "Check now". Only a normal page request is sent, with a user agent naming this plugin and its version. Your site's address is not sent. No customer, order or personal data is sent.
+
+**Your own product pages.** Only when an administrator runs the Self-check, the plugin requests the product pages of your own site, one at a time, the same way a visitor would. No other site is contacted for this.
 
 **ExchangeRate-API (open.er-api.com).** Only when an administrator clicks "Fill in today's official rates" under Settings → Exchange rates, the plugin requests https://open.er-api.com/v6/latest/USD to get current exchange rates. No data about your site, products or customers is sent. The button is not shown for shops that use the Iranian rial or toman.
 
@@ -122,7 +125,7 @@ That competitor sells in another currency. Go to WooCommerce → Rival Prices �
 
 = Does the plugin contact any other service? =
 
-Only the competitor pages you add, and open.er-api.com if you click "Fill in today's official rates". Nothing else is sent anywhere.
+Only the competitor pages you add, your own product pages when you run the Self-check, and open.er-api.com if you click "Fill in today's official rates". Nothing else is sent anywhere.
 
 = Does it change my prices? =
 
@@ -135,6 +138,9 @@ No. It only reads and reports. Your prices are never changed.
 3. Settings.
 
 == Changelog ==
+
+= 0.3.0 =
+* New: **Self-check** tab (WooCommerce → Rival Prices → Self-check). It reads your own product pages and reports product data that search engines and price-comparison sites cannot read or would read wrong: no product data, no price, no or wrong currency, toman labelled as rial (prices shown 10 times off), a price different from WooCommerce, the product published twice with different prices, stock that does not match, broken JSON-LD, and missing SKU/GTIN/MPN. Only your own site is read; products hidden from both catalogue and search are skipped. A warning shows when the store is in "Coming soon" mode.
 
 = 0.2.13 =
 * New: the Variant field has a "Match by" choice: "Words in the name" or "Exact SKU / barcode / MPN". In exact mode only an offer with exactly that code is compared, so "ABC" can never pick "ABC-XL".

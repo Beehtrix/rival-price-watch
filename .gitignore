@@ -6,3 +6,13 @@ __pycache__/
 *.pyc
 .idea/
 .vscode/
+
+# graphify map and Claude Code project settings (local only)
+graphify-out/
+.claude/
+
+# graphify AI-agent settings (local only)
+.agents/
+.codex/
+AGENTS.md
+CLAUDE.md

@@ -52,3 +52,14 @@
 .rpw-market li { margin: 0 0 2px; }
 .rpw-cur-filter { display: inline-block; margin: 0; }
 #rpw-links table.rpw-links select.rpw-mode { display: block; width: 100%; max-width: 100%; margin-top: 4px; font-size: 12px; }
+.rpw-warn { background: #fcf9e8; color: #8a6100; }
+.rpw-intro { max-width: 760px; }
+.rpw-sc-progress:empty { display: none; }
+.rpw-sc-progress { font-weight: 600; }
+.rpw-sc-issues { margin: 0 0 4px; }
+.rpw-sc-issues li { margin: 0 0 4px; }
+.rpw-sc-issues .rpw-sc-error { color: #b32d2e; }
+.rpw-sc-issues .rpw-sc-warn { color: #8a6100; }
+.rpw-sc-issues .rpw-sc-info { color: #50575e; }
+.rpw-sc-filter { float: none; margin: 0 0 8px; }
+.rpw-selfcheck .button[hidden] { display: none; }

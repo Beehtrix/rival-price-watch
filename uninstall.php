@@ -26,6 +26,7 @@ $rpw_options = array(
 	'rpw_last_run_finished',
 	'rpw_lock',
 	'rpw_mail_lock',
+	'rpw_selfcheck_run',
 );
 foreach ( $rpw_options as $rpw_option ) {
 	delete_option( $rpw_option );
@@ -35,7 +36,7 @@ $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name IN ('rpw_lock','rp
 delete_transient( 'rpw_lock' );
 delete_transient( 'rpw_rates_error' );
 
-foreach ( array( '_rpw_links', '_rpw_alerted', '_rpw_pending', '_rpw_market_prices' ) as $rpw_meta ) {
+foreach ( array( '_rpw_links', '_rpw_alerted', '_rpw_pending', '_rpw_market_prices', '_rpw_selfcheck' ) as $rpw_meta ) {
 	delete_post_meta_by_key( $rpw_meta );
 }
 

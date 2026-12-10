@@ -35,6 +35,8 @@ jobs:
         run: php tests/test-currency.php
       - name: Link identity
         run: php tests/test-url-hash.php
+      - name: Self-check
+        run: php tests/test-selfcheck.php
 
   integration:
     name: Integration tests (WordPress + WooCommerce)

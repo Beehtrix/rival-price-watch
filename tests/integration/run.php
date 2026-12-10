@@ -943,6 +943,73 @@ try {
 	rpw_eq( 1, rpw_jobs_of( $p20 ), 'Check now: a job queued during the check is not removed with the old ones' );
 	RPW_Jobs::clear( $p20 );
 
+	// ------------------------------------------- 6n. 0.3.0 self-check.
+	echo "\n# Self-check of your own product pages\n";
+	$sc = new WC_Product_Simple();
+	$sc->set_name( 'RPW self-check test ' . wp_generate_password( 6, false ) );
+	$sc->set_sku( 'RPW-SC-' . wp_generate_password( 6, false ) );
+	$sc->set_regular_price( '25' );
+	$sc->set_status( 'publish' );
+	$sc->set_catalog_visibility( 'hidden' ); // Published so it can be read, but kept out of the shop.
+	$psc       = $sc->save();
+	$created[] = $psc;
+	$sc_url    = get_permalink( $psc );
+	$sc_page   = rpw_page( 25, RPW_Currency::shop() );
+	$sc_seen   = array();
+	$sc_fake   = static function ( $pre, $args, $url ) use ( $sc_url, &$sc_page, &$sc_seen ) {
+		if ( $url !== $sc_url ) {
+			return $pre;
+		}
+		$sc_seen[] = $args;
+		if ( is_wp_error( $sc_page ) ) {
+			return $sc_page;
+		}
+		return array(
+			'headers'  => array(),
+			'body'     => is_int( $sc_page ) ? '' : $sc_page,
+			'response' => array(
+				'code'    => is_int( $sc_page ) ? $sc_page : 200,
+				'message' => '',
+			),
+			'cookies'  => array(),
+			'filename' => null,
+		);
+	};
+	add_filter( 'pre_http_request', $sc_fake, 1, 3 );
+
+	$exp = RPW_Selfcheck::expect( wc_get_product( $psc ) );
+	rpw_eq( true, in_array( 25.0, $exp['prices'], true ), 'expect(): shop price is an accepted price' );
+	rpw_eq( RPW_Currency::shop(), $exp['currency'], 'expect(): shop currency' );
+	rpw_eq( false, in_array( $psc, RPW_Selfcheck::product_ids(), true ), 'a product hidden from catalogue and search is not in the full check' );
+
+	$r = RPW_Selfcheck::check( $psc );
+	rpw_eq( 1, count( $sc_seen ), 'check() reads the product page once' );
+	rpw_eq( true, false !== strpos( (string) ( $sc_seen[0]['user-agent'] ?? '' ), 'RivalPriceWatch/' . RPW_VERSION ), 'check() identifies itself' );
+	rpw_eq( 'ok', $r['status'], 'matching page: status ok' );
+	$stored = get_post_meta( $psc, RPW_Selfcheck::META, true );
+	rpw_eq( 'ok', is_array( $stored ) ? $stored['status'] : null, 'result stored in post meta' );
+
+	$sc_page = rpw_page( 19, RPW_Currency::shop() );
+	$r       = RPW_Selfcheck::check( $psc );
+	rpw_eq( 'error', $r['status'], 'old price on the page: error' );
+	rpw_eq( true, in_array( 'price_mismatch', array_column( $r['issues'], 0 ), true ), 'old price: price_mismatch' );
+	rpw_eq( true, '' !== RPW_Selfcheck::message( $r['issues'][0] ), 'issue has a message' );
+
+	$sc_page = 503;
+	$r       = RPW_Selfcheck::check( $psc );
+	rpw_eq( array( 'http' ), array_column( $r['issues'], 0 ), 'HTTP error reported' );
+
+	$sc_page = new WP_Error( 'http_request_failed', 'cURL error 28: timed out' );
+	$r       = RPW_Selfcheck::check( $psc );
+	rpw_eq( array( 'fetch' ), array_column( $r['issues'], 0 ), 'connection error reported' );
+	rpw_eq( true, false !== strpos( RPW_Selfcheck::message( $r['issues'][0] ), 'Site Health' ), 'connection error points to Site Health' );
+
+	$sc_draft = wc_get_product( $psc );
+	$sc_draft->set_status( 'draft' );
+	$sc_draft->save();
+	rpw_eq( null, RPW_Selfcheck::check( $psc ), 'a draft is not checked' );
+	remove_filter( 'pre_http_request', $sc_fake, 1 );
+
 	// ------------------------------------------------ 7. overview index.
 	echo "\n# Overview data\n";
 	$index = RPW_Checker::index();

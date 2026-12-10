@@ -1,0 +1,59 @@
+# Contributing to Rival Price Watch
+
+Thanks for helping. Bug reports, translations, docs, tests and code are all welcome. You don't need WordPress experience for every task. Issues labelled **good first issue** are small and come with clear steps.
+
+## Before you start
+
+- Look for an open issue first. If there is none, open one and say what you'd like to change, so we can agree on the approach before you spend time on it.
+- Comment on the issue you're taking, so two people don't do the same work.
+- English or Persian (فارسی) is fine in issues and pull requests.
+
+## Set up
+
+1. Install a local WordPress with WooCommerce. Any local setup works (wp-env, Local, XAMPP, or PHP's built-in server).
+2. Clone this repo into `wp-content/plugins/rival-price-watch` (or link it there) and activate the plugin.
+3. PHP 7.4 or newer. The plain tests below need no WordPress.
+
+## Tests
+
+Run these before you open a pull request. Every test must pass:
+
+```
+php tests/test-extractor.php
+php tests/test-currency.php
+php tests/test-url-hash.php
+php tests/test-selfcheck.php
+php tests/integration/run.php /path/to/wordpress/wp-load.php
+```
+
+The integration tests create and delete test products in your local site. Competitor pages and email are faked, so nothing leaves the site. Never run them on a live shop.
+
+If you fix a bug, add a test that fails without your fix. If you add a feature, add tests for it.
+
+## Code style
+
+- Follow the [WordPress PHP coding standards](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/php/).
+- Prefix everything: `RPW_` for classes, `rpw_` for functions, options, hooks and meta keys.
+- Escape output, sanitize input, check capabilities and nonces on every admin action.
+- Use `$wpdb->prepare()` for every query.
+- New user-facing text goes through `__()` / `esc_html__()` with the `rival-price-watch` text domain. Then add the Persian string in `tools/build_translations.py` (or leave it in English and say so in the pull request) and run `python tools/build_translations.py`.
+- The plugin must stay polite: no getting around blocks, CAPTCHAs or rate limits, and no hiding who is making a request.
+
+## Pull requests
+
+- One topic per pull request, with a short description of what changed and why.
+- Link the issue (`Fixes #12`).
+- Make sure GitHub Actions is green.
+- For changes to the admin screens, add a before/after screenshot.
+
+## Translations
+
+Persian (fa_IR) is included. To add another language, copy `languages/rival-price-watch.pot`, translate it with Poedit or a similar tool, and send the `.po` file in a pull request.
+
+## Reporting a security problem
+
+Please don't open a public issue for security problems. Use GitHub's **Report a vulnerability** button on the Security tab of this repository.
+
+## License
+
+By contributing, you agree that your contribution is licensed under GPLv2 or later, the same as the plugin.

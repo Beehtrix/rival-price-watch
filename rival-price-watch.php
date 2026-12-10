@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Rival Price Watch
  * Description:       Track competitor prices for your WooCommerce products. Add competitor product links, get daily price checks, price history and email alerts when a rival is cheaper.
- * Version:           0.2.13
+ * Version:           0.3.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'RPW_VERSION', '0.2.13' );
+define( 'RPW_VERSION', '0.3.0' );
 define( 'RPW_FILE', __FILE__ );
 define( 'RPW_DIR', plugin_dir_path( __FILE__ ) );
 define( 'RPW_URL', plugin_dir_url( __FILE__ ) );
@@ -32,6 +32,7 @@ require_once RPW_DIR . 'includes/class-rpw-settings.php';
 require_once RPW_DIR . 'includes/class-rpw-checker.php';
 require_once RPW_DIR . 'includes/class-rpw-admin.php';
 require_once RPW_DIR . 'includes/class-rpw-metabox.php';
+require_once RPW_DIR . 'includes/class-rpw-selfcheck.php';
 
 register_activation_hook( __FILE__, array( 'RPW_DB', 'install' ) );
 register_activation_hook( __FILE__, array( 'RPW_Checker', 'schedule' ) );
@@ -63,6 +64,7 @@ add_action(
 		RPW_Checker::init();
 		RPW_Admin::init();
 		RPW_Metabox::init();
+		RPW_Selfcheck::init();
 	}
 );
 

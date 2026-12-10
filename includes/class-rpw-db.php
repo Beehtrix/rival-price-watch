@@ -206,7 +206,7 @@ class RPW_DB {
 		}
 		$sql = 'INSERT INTO %i (' . implode( ', ', array_keys( $cols ) ) . ') SELECT ' . implode( ', ', $places )
 			. ' FROM (SELECT 1 AS one) AS rpw_one WHERE NOT EXISTS ( SELECT 1 FROM %i WHERE product_id = %d AND link_hash = %s AND id > %d AND status = %s )';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.NotPrepared -- column names are fixed above, every value is a placeholder.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- column names are fixed above, every value is a placeholder; a write is never cached.
 		$written = $wpdb->query( $wpdb->prepare( $sql, array_merge( array( $table ), $values, array( $table, (int) $product_id, self::hash( $url ), (int) $since_id, 'changed' ) ) ) );
 		unset( self::$latest[ (int) $product_id ] );
 		if ( false === $written ) {
@@ -355,9 +355,9 @@ class RPW_DB {
 		global $wpdb;
 		$days  = max( 7, (int) $days );
 		$table = self::table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		// The latest result of every link is always kept, however old, so a link that was not
 		// checked for a while still shows its last known price instead of "not checked yet".
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a delete is never cached; the cache is flushed below.
 		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE checked_at < %s AND id NOT IN ( SELECT keep_id FROM ( SELECT MAX(id) AS keep_id FROM %i GROUP BY product_id, link_hash ) AS latest_rows )", $table, gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ), $table ) );
 		self::flush();
 	}

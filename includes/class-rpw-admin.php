@@ -107,6 +107,24 @@ class RPW_Admin {
 				'nourl'   => __( 'Paste a link first.', 'rival-price-watch' ),
 			)
 		);
+		if ( $ours ) {
+			wp_enqueue_script( 'rpw-selfcheck', RPW_URL . 'assets/selfcheck.js', array(), RPW_VERSION, true );
+			wp_localize_script(
+				'rpw-selfcheck',
+				'rpwSelfcheck',
+				array(
+					'ajax'     => admin_url( 'admin-ajax.php' ),
+					'nonce'    => wp_create_nonce( 'rpw_selfcheck' ),
+					'starting' => __( 'Finding your products…', 'rival-price-watch' ),
+					/* translators: 1: products checked so far, 2: all products, 3: products with problems or warnings. */
+					'progress' => __( 'Checked %1$d of %2$d products. %3$d need attention.', 'rival-price-watch' ),
+					'done'     => __( 'Done. Loading the results…', 'rival-price-watch' ),
+					'stopped'  => __( 'Stopped.', 'rival-price-watch' ),
+					'none'     => __( 'No published products to check.', 'rival-price-watch' ),
+					'failed'   => __( 'The check could not be run. Please try again.', 'rival-price-watch' ),
+				)
+			);
+		}
 	}
 
 	/**
@@ -315,18 +333,21 @@ class RPW_Admin {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		$tab = isset( $_GET['tab'] ) && 'settings' === $_GET['tab'] ? 'settings' : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab = isset( $_GET['tab'] ) && in_array( $_GET['tab'], array( 'settings', 'selfcheck' ), true ) ? sanitize_key( $_GET['tab'] ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$url = admin_url( 'admin.php?page=' . self::PAGE );
 		?>
 		<div class="wrap rpw-wrap">
 			<h1><?php esc_html_e( 'Rival Prices', 'rival-price-watch' ); ?></h1>
 			<nav class="nav-tab-wrapper">
 				<a href="<?php echo esc_url( $url ); ?>" class="nav-tab <?php echo 'overview' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Overview', 'rival-price-watch' ); ?></a>
+				<a href="<?php echo esc_url( add_query_arg( 'tab', 'selfcheck', $url ) ); ?>" class="nav-tab <?php echo 'selfcheck' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Self-check', 'rival-price-watch' ); ?></a>
 				<a href="<?php echo esc_url( add_query_arg( 'tab', 'settings', $url ) ); ?>" class="nav-tab <?php echo 'settings' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Settings', 'rival-price-watch' ); ?></a>
 			</nav>
 			<?php
 			if ( 'settings' === $tab ) {
 				self::render_settings();
+			} elseif ( 'selfcheck' === $tab ) {
+				RPW_Selfcheck::render();
 			} else {
 				self::render_overview();
 			}
