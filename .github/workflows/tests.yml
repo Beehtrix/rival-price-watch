@@ -70,14 +70,12 @@ jobs:
           wp config create --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306
           wp core install --url=http://localhost --title=Test --admin_user=admin --admin_password=password --admin_email=admin@example.org --skip-email
           wp plugin install woocommerce
-          # A copy, not a symlink: on WordPress 7.2 the symlinked plugin was silently not activated.
-          mkdir wp-content/plugins/rival-price-watch
-          cp -r "$GITHUB_WORKSPACE"/. wp-content/plugins/rival-price-watch/
-          rm -rf wp-content/plugins/rival-price-watch/.git
+          ln -s "$GITHUB_WORKSPACE" wp-content/plugins/rival-price-watch
           wp plugin activate woocommerce
-          # Let WooCommerce finish its first-run setup in its own process before activating this plugin.
-          wp option get woocommerce_version || true
-          wp plugin activate rival-price-watch --debug 2>&1 | grep -v -i "debug (bootstrap)\|debug (hooks)" | tail -40
+          # WooCommerce's setup wizard redirects (and exits) on the first admin page load after activation.
+          # WP-CLI loads the admin context for plugin commands, so clear that redirect and use the plain CLI context.
+          wp transient delete _wc_activation_redirect || true
+          wp plugin activate rival-price-watch --context=cli
           wp plugin list --fields=name,status,version
           # Stop here with a clear message if either plugin is not active.
           wp plugin is-active woocommerce || { echo "WooCommerce is not active"; exit 1; }
