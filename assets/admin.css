@@ -11,11 +11,13 @@
 .rpw-even { background: #f0f0f1; color: #3c434a; }
 .rpw-muted { color: #646970; }
 .rpw-error { color: #b32d2e; cursor: help; border-block-end: 1px dotted currentColor; }
+/* The link columns size to their content, so long translated labels are not cut off. On a
+   narrow screen the table scrolls sideways instead of squeezing a column to nothing. */
+#rpw-links .rpw-links-wrap { overflow-x: auto; }
 #rpw-links table.rpw-links { border: 0; box-shadow: none; }
 #rpw-links table.rpw-links th, #rpw-links table.rpw-links td { padding-inline: 4px; }
 #rpw-links table.rpw-links th:nth-child(1) { width: 42%; }
 #rpw-links table.rpw-links th:nth-child(3) { width: 16%; }
-#rpw-links table.rpw-links th:nth-child(4) { width: 170px; }
 #rpw-links table.rpw-links th:nth-child(5) { width: 90px; }
 #rpw-links table.rpw-links th:nth-child(6) { width: 84px; }
 #rpw-links .rpw-row-actions { white-space: nowrap; }
@@ -26,7 +28,8 @@
 .rpw-preview li { margin: 0 0 2px; }
 .rpw-preview .rpw-preview-warn { color: #996800; }
 .rpw-preview-bad .rpw-preview-warn { color: #b32d2e; }
-#rpw-links input[type="url"] { direction: ltr; }
+#rpw-links input[type="url"] { direction: ltr; min-width: 14em; }
+#rpw-links table.rpw-links input[name="rpw_label[]"], #rpw-links table.rpw-links input[name="rpw_match[]"] { min-width: 7em; }
 #rpw-links .rpw-remove { font-size: 20px; line-height: 1; color: #b32d2e; text-decoration: none; }
 #rpw-links .dashicons-editor-help { font-size: 16px; color: #646970; vertical-align: middle; }
 .rpw-latest { border-block-start: 1px solid #dcdcde; margin-block-start: 12px; padding-block-start: 4px; }
@@ -44,6 +47,7 @@
 .rpw-rate-input input { width: 140px; }
 .rpw-inline-form { margin: 8px 0 4px; }
 #rpw-links select { max-width: 170px; }
+#rpw-links table.rpw-links select[name="rpw_currency[]"] { width: 100%; min-width: 9em; max-width: 16em; }
 .rpw-market { border: 1px solid #dcdcde; border-radius: 6px; padding: 8px 12px; margin: 8px 0; background: #fff; }
 .rpw-market-head { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; border-block-end: 1px solid #f0f0f1; padding-block-end: 6px; margin-block-end: 6px; }
 .rpw-market-head strong { font-size: 13px; }
@@ -51,7 +55,7 @@
 .rpw-market ul { margin: 0; }
 .rpw-market li { margin: 0 0 2px; }
 .rpw-cur-filter { display: inline-block; margin: 0; }
-#rpw-links table.rpw-links select.rpw-mode { display: block; width: 100%; max-width: 100%; margin-top: 4px; font-size: 12px; }
+#rpw-links table.rpw-links select.rpw-mode { display: block; width: auto; min-width: 100%; max-width: none; margin-block-start: 4px; font-size: 12px; }
 .rpw-warn { background: #fcf9e8; color: #8a6100; }
 .rpw-intro { max-width: 760px; }
 .rpw-sc-progress:empty { display: none; }

@@ -44,6 +44,7 @@ class RPW_Metabox {
 		?>
 		<p class="description"><?php esc_html_e( 'Paste the link of this same product on competitor sites. The price is read from the page\'s product data (the same data Google uses), so most shops work without any setup.', 'rival-price-watch' ); ?></p>
 
+		<div class="rpw-links-wrap">
 		<table class="rpw-links widefat">
 			<thead>
 				<tr>
@@ -64,6 +65,7 @@ class RPW_Metabox {
 				?>
 			</tbody>
 		</table>
+		</div>
 		<template id="rpw-row-template"><?php self::row( self::blank() ); ?></template>
 		<div class="rpw-preview" hidden aria-live="polite"></div>
 		<p>
