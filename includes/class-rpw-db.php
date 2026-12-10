@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class RPW_DB {
 
-	const DB_VERSION = '3';
+	const DB_VERSION = '4';
 
 	/**
 	 * Latest rows per product, kept for the length of the request.
@@ -61,6 +61,9 @@ class RPW_DB {
 		$from = (string) get_option( 'rpw_db_version', '' );
 		if ( '' !== $from && version_compare( $from, '3', '<' ) ) {
 			self::upgrade_to_3();
+		}
+		if ( '' !== $from && version_compare( $from, '4', '<' ) ) {
+			self::upgrade_to_4();
 		}
 		update_option( 'rpw_db_version', self::DB_VERSION, false );
 	}
@@ -133,6 +136,39 @@ class RPW_DB {
 	}
 
 	/**
+	 * Version 4: a default port (:443 on https, :80 on http) is no longer part of
+	 * the link identity. Re-key history and queued checks of links written with one.
+	 */
+	private static function upgrade_to_4() {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$metas = $wpdb->get_results( $wpdb->prepare( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = %s", '_rpw_links' ) );
+		foreach ( (array) $metas as $meta ) {
+			$pid   = (int) $meta->post_id;
+			$links = maybe_unserialize( $meta->meta_value );
+			foreach ( is_array( $links ) ? $links : array() as $link ) {
+				if ( empty( $link['url'] ) ) {
+					continue;
+				}
+				$old = self::v3_hash( $link['url'] );
+				$new = self::hash( $link['url'] );
+				if ( $old === $new ) {
+					continue;
+				}
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->query( $wpdb->prepare( 'UPDATE %i SET link_hash = %s WHERE product_id = %d AND link_hash = %s', $table, $new, $pid, $old ) );
+				// A queued check under the old identity would no longer find its link: queue it again under the new one.
+				if ( RPW_Jobs::ids( $pid, $old ) ) {
+					RPW_Jobs::clear( $pid, $old );
+					RPW_Jobs::enqueue( $pid, $new );
+				}
+			}
+		}
+		self::flush();
+	}
+
+	/**
 	 * Hash used to identify a link.
 	 *
 	 * Only the scheme and host are lower-cased: paths and query strings are
@@ -142,6 +178,37 @@ class RPW_DB {
 	 * @return string
 	 */
 	public static function hash( $url ) {
+		$url = trim( (string) $url );
+		if ( preg_match( '#^([a-z][a-z0-9+.\-]*://[^/?\#]*)(.*)$#is', $url, $m ) ) {
+			$url = self::without_default_port( strtolower( $m[1] ) ) . $m[2];
+		}
+		return md5( $url );
+	}
+
+	/**
+	 * Drop a port that is the scheme's default (:443 for https, :80 for http),
+	 * so https://shop.example:443/p and https://shop.example/p are one link.
+	 *
+	 * @param string $authority Lower-cased scheme and authority, e.g. "https://shop.example:443".
+	 * @return string
+	 */
+	private static function without_default_port( $authority ) {
+		if ( 0 === strpos( $authority, 'https://' ) ) {
+			return preg_replace( '/:443$/', '', $authority );
+		}
+		if ( 0 === strpos( $authority, 'http://' ) ) {
+			return preg_replace( '/:80$/', '', $authority );
+		}
+		return $authority;
+	}
+
+	/**
+	 * The hash used in version 3 (scheme and host lower-cased, port kept as written).
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	public static function v3_hash( $url ) {
 		$url = trim( (string) $url );
 		if ( preg_match( '#^([a-z][a-z0-9+.\-]*://[^/?\#]*)(.*)$#is', $url, $m ) ) {
 			$url = strtolower( $m[1] ) . $m[2];

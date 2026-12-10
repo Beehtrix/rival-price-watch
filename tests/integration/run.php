@@ -1,6 +1,6 @@
 <?php
 /**
- * Integration tests: queue, retries, alert emails, upgrade from 0.1.0.
+ * Integration tests: queue, retries, alert emails, upgrades from 0.1.0 and database version 3.
  *
  * These run inside a real WordPress + WooCommerce site with the plugin active.
  * Use a LOCAL TEST SITE ONLY: the script creates and deletes test products and
@@ -1055,6 +1055,45 @@ try {
 	rpw_eq( false, get_option( 'rpw_pending_alerts' ), 'the old waiting-alerts option is gone' );
 	$pending = get_post_meta( $p5, '_rpw_pending', true );
 	rpw_eq( true, is_array( $pending ) && isset( $pending[ $shop ] ), 'an alert that was waiting in the old format will still be sent' );
+
+	// ------------------------------------- 9. upgrade from database version 3.
+	echo "\n# Upgrade from database version 3 (default port, #14)\n";
+	$port_url  = str_replace( 'https://rpw-test.invalid/', 'https://rpw-test.invalid:443/', $base ) . 'port';
+	$plain_url = $base . 'plain';
+	$p6        = rpw_product( 50, array( $port_url, $plain_url ) );
+	$created[] = $p6;
+	rpw_eq( true, RPW_DB::v3_hash( $port_url ) !== RPW_DB::hash( $port_url ), 'the test link has a default port' );
+	foreach ( array( $port_url, $plain_url ) as $u ) {
+		$wpdb->insert( // phpcs:ignore
+			RPW_DB::table(),
+			array(
+				'product_id'   => $p6,
+				'link_hash'    => RPW_DB::v3_hash( $u ),
+				'url'          => esc_url_raw( $u ),
+				'price'        => 45,
+				'currency'     => $shop,
+				'raw_price'    => 45,
+				'raw_currency' => $shop,
+				'status'       => 'ok',
+				'message'      => 'json-ld',
+				'checked_at'   => gmdate( 'Y-m-d H:i:s' ),
+			)
+		);
+	}
+	RPW_Jobs::clear( $p6 );
+	RPW_Jobs::enqueue( $p6, RPW_DB::v3_hash( $port_url ) );
+	update_option( 'rpw_db_version', '3', false );
+	RPW_DB::flush();
+	RPW_DB::install();
+
+	rpw_eq( RPW_DB::DB_VERSION, get_option( 'rpw_db_version' ), 'database version 4' );
+	$latest = RPW_DB::latest_for_product( $p6 );
+	rpw_eq( true, isset( $latest[ RPW_DB::hash( $port_url ) ] ), 'history of a :443 link is found under the new identity' );
+	rpw_eq( false, isset( $latest[ RPW_DB::v3_hash( $port_url ) ] ), 'no history is left under the old identity' );
+	rpw_eq( true, isset( $latest[ RPW_DB::hash( $plain_url ) ] ), 'a link without a port keeps its history' );
+	rpw_eq( 1, count( RPW_Jobs::ids( $p6, RPW_DB::hash( $port_url ) ) ), 'the queued check moved to the new identity' );
+	rpw_eq( 0, count( RPW_Jobs::ids( $p6, RPW_DB::v3_hash( $port_url ) ) ), 'no queued check is left under the old identity' );
+	rpw_eq( 0, count( RPW_Jobs::ids( $p6, RPW_DB::hash( $plain_url ) ) ), 'the upgrade queues nothing that was not queued' );
 } finally {
 	// ------------------------------------------------------------ clean up.
 	foreach ( $created as $pid ) {
