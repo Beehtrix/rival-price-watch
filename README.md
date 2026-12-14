@@ -59,7 +59,7 @@ Rebuild translations after changing strings:
 python tools/build_translations.py
 ```
 
-Developer hooks: `rpw_request_args` (HTTP request arguments), `rpw_selfcheck_request_args` (request arguments for reading your own pages) and `rpw_extracted_price` (add support for a site that publishes no structured price data).
+Developer hooks: `rpw_request_args` (HTTP request arguments), `rpw_batch_seconds` (how long one background batch may run), `rpw_selfcheck_request_args` (request arguments for reading your own pages) and `rpw_extracted_price` (add support for a site that publishes no structured price data). Each one, with its arguments and an example, is in [docs/hooks.md](docs/hooks.md).
 
 ## Contributing
 
