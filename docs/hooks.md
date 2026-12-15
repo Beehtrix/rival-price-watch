@@ -22,7 +22,8 @@ Return the array, not only the timeout.
 
 ```php
 add_filter( 'rpw_request_args', function ( $args, $link, $product_id ) {
-    if ( false !== strpos( $link['url'], 'slow-shop.example' ) ) {
+    // The plugin also calls this filter once with an empty $link, to read the timeout.
+    if ( isset( $link['url'] ) && false !== strpos( $link['url'], 'slow-shop.example' ) ) {
         $args['timeout'] = 30;
     }
     return $args;
@@ -57,12 +58,12 @@ the self-check uses to find the shop's own markup.
 | | |
 |---|---|
 | Arguments | `$args` (array) `wp_remote_get()` arguments, `$pid` (int) product ID |
-| Default | the self-check's own defaults |
+| Default | `timeout` 15, `redirection` 3, `limit_response_size` 10 MB, a `RivalPriceWatch/<version>` user agent and an HTML `Accept` header |
 | Called from | `includes/class-rpw-selfcheck.php` |
 
 ```php
 add_filter( 'rpw_selfcheck_request_args', function ( $args, $pid ) {
-    $args['redirection'] = 3;
+    $args['timeout'] = 30; // a slow shop needs more time to render a product page
     return $args;
 }, 10, 2 );
 ```
